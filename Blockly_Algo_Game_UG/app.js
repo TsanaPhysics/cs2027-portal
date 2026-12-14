@@ -237,10 +237,24 @@ async function fetchStudentRoster() {
       const res = await fetch('api/students.php');
       data = await res.json();
     } catch (_) {
-      try {
-        const resFallback = await fetch('../data/cs2027_students.json');
-        data = await resFallback.json();
-      } catch (_2) {
+      if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+        try {
+          const gs = await window.GSheetsDB.list('Students');
+          if (gs && gs.ok && Array.isArray(gs.rows) && gs.rows.length > 0) {
+            data = { ok: true, source: 'Google Sheets', students: gs.rows };
+          }
+        } catch (_g) {}
+      }
+      if (!data) {
+        try {
+          const resPub = await fetch('data/students_public.json');
+          const pubList = await resPub.json();
+          if (Array.isArray(pubList) && pubList.length > 0) {
+            data = { ok: true, source: 'students_public.json', students: pubList };
+          }
+        } catch (_2) {}
+      }
+      if (!data) {
         data = { ok: true, source: 'cs2027-builtin', students: CS2027_REQUIRED_ROSTER };
       }
     }
@@ -348,54 +362,67 @@ async function syncProgressToDB(silent = true) {
   const errSummary = diag.errors.slice(0, 3).map((e) => `• ${e.detail}`).join('\n');
   const remSummary = diag.rems.map((r) => `• ${r.step}`).join('\n');
 
+  const payloadRow = {
+    student_id: state.profile.studentId,
+    full_name: state.profile.name,
+    section: state.profile.section,
+    rank_title: stats.rankTitle,
+    total_xp: stats.totalXp,
+    total_stars: stats.totalStars,
+    passed_count: stats.passedCount,
+    progress_json: state.progress
+  };
+
+  let phpSaved = false;
   try {
     const res = await fetch('api/progress.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        student_id: state.profile.studentId,
-        full_name: state.profile.name,
-        section: state.profile.section,
-        rank_title: stats.rankTitle,
-        total_xp: stats.totalXp,
-        total_stars: stats.totalStars,
-        passed_count: stats.passedCount,
-        progress_json: state.progress
-      })
+      body: JSON.stringify(payloadRow)
     });
     const data = await res.json();
     if (data.ok) {
-      const msg = `ส่งงานและบันทึกคะแนนของ ${state.profile.studentId} ${state.profile.name} เรียบร้อยแล้ว!\nคะแนนรวม: ${diag.pctScore}% (ผ่าน ${stats.passedCount}/${CHALLENGES.length} ด่าน | ดาว: ${stats.totalStars}/${CHALLENGES.length * 3} ⭐ | XP: ${stats.totalXp})\n\n⚠️ การวิเคราะห์ข้อผิดพลาด:\n${errSummary}\n\n🛠️ แนวทางแก้ไข:\n${remSummary}\n\n(บันทึกลงฐานข้อมูลแล้ว สามารถเปิดดูย้อนหลังได้ที่ปุ่ม "🔔 ผลตรวจ & แนวทางแก้ไข")`;
-      logConsole(`☁️ บันทึกผลตรวจและแนวทางแก้ไขของ ${state.profile.studentId} ลงฐานข้อมูลแล้ว (${diag.pctScore}%)`, 'ok');
-      if (!silent) {
-        sfx.play('pass');
-        alert(`✅ ${msg}`);
-      }
+      phpSaved = true;
     } else if (!silent) {
       sfx.play('fail');
       logConsole(`❌ ส่งงานไม่สำเร็จ: ${data.error}`, 'err');
       alert(`❌ ส่งงานไม่สำเร็จ: ${data.error}`);
+      return;
     }
-  } catch (err) {
-    // Fallback for GitHub Pages static hosting
-    const localSubs = JSON.parse(localStorage.getItem('cs2027_blockly_submissions') || '{}');
-    localSubs[state.profile.studentId] = {
-      student_id: state.profile.studentId,
-      full_name: state.profile.name,
-      section: state.profile.section,
-      rank_title: stats.rankTitle,
-      total_xp: stats.totalXp,
-      total_stars: stats.totalStars,
-      passed_count: stats.passedCount,
-      submitted_at: new Date().toLocaleString('th-TH')
-    };
-    localStorage.setItem('cs2027_blockly_submissions', JSON.stringify(localSubs));
-    const msg = `ส่งงานและบันทึกคะแนนของ ${state.profile.studentId} ${state.profile.name} เรียบร้อยแล้ว!\nคะแนนรวม: ${diag.pctScore}% (ผ่าน ${stats.passedCount}/${CHALLENGES.length} ด่าน | ดาว: ${stats.totalStars}/${CHALLENGES.length * 3} ⭐ | XP: ${stats.totalXp})\n\n⚠️ การวิเคราะห์ข้อผิดพลาด:\n${errSummary}\n\n🛠️ แนวทางแก้ไข:\n${remSummary}\n\n(บันทึกลงฐานข้อมูลแล้ว สามารถเปิดดูย้อนหลังได้ที่ปุ่ม "🔔 ผลตรวจ & แนวทางแก้ไข")`;
-    logConsole(`☁️ บันทึกผลตรวจและแนวทางแก้ไขของ ${state.profile.studentId} ลงฐานข้อมูลแล้ว (${diag.pctScore}%)`, 'ok');
-    if (!silent) {
-      sfx.play('pass');
-      alert(`✅ ${msg}`);
-    }
+  } catch (_) {
+    // PHP not available (e.g. GitHub Pages Static Hosting)
+  }
+
+  // Dual-Sync or Primary Cloud Sync via Google Sheets (GSheetsDB)
+  let cloudResult = null;
+  if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+    try {
+      cloudResult = await window.GSheetsDB.upsert('BlocklyProgress', 'student_id', payloadRow);
+    } catch (_) {}
+  }
+
+  // Always keep local fallback snapshot
+  const localSubs = JSON.parse(localStorage.getItem('cs2027_blockly_submissions') || '{}');
+  localSubs[state.profile.studentId] = Object.assign({}, payloadRow, {
+    submitted_at: new Date().toLocaleString('th-TH')
+  });
+  localStorage.setItem('cs2027_blockly_submissions', JSON.stringify(localSubs));
+
+  const targetLabel = phpSaved && cloudResult
+    ? 'PHP + Google Sheets (Dual-Sync)'
+    : phpSaved
+      ? 'ฐานข้อมูล PHP'
+      : cloudResult && cloudResult.queued
+        ? 'Offline Queue (จะส่งขึ้น Google Sheets อัตโนมัติเมื่อออนไลน์)'
+        : cloudResult
+          ? 'Google Sheets + Drive JSON'
+          : 'LocalStorage (ยังไม่ได้ตั้งค่า gas_webapp_url)';
+
+  const msg = `ส่งงานและบันทึกคะแนนของ ${state.profile.studentId} ${state.profile.name} เรียบร้อยแล้ว!\nช่องทาง: ${targetLabel}\nคะแนนรวม: ${diag.pctScore}% (ผ่าน ${stats.passedCount}/${CHALLENGES.length} ด่าน | ดาว: ${stats.totalStars}/${CHALLENGES.length * 3} ⭐ | XP: ${stats.totalXp})\n\n⚠️ การวิเคราะห์ข้อผิดพลาด:\n${errSummary}\n\n🛠️ แนวทางแก้ไข:\n${remSummary}`;
+  logConsole(`☁️ บันทึกผลตรวจของ ${state.profile.studentId} (${targetLabel}) แล้ว (${diag.pctScore}%)`, 'ok');
+  if (!silent) {
+    sfx.play('pass');
+    alert(`✅ ${msg}`);
   }
 }
 
@@ -412,10 +439,29 @@ async function loadProgressFromDB(studentId) {
         updateHUD();
         loadLevel(state.currentLevelIndex);
         logConsole(`☁️ โหลดความก้าวหน้าเดิมของ ${studentId} จากฐานข้อมูลแล้ว`, 'info');
+        return;
       }
     }
   } catch (_) {
-    // Ignore if offline
+    // Try Google Sheets if PHP unavailable
+  }
+
+  if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+    try {
+      const gs = await window.GSheetsDB.list('BlocklyProgress', { student_id: studentId });
+      if (gs && gs.ok && Array.isArray(gs.rows) && gs.rows.length > 0 && gs.rows[0].progress_json) {
+        const dbProg = typeof gs.rows[0].progress_json === 'string'
+          ? JSON.parse(gs.rows[0].progress_json)
+          : gs.rows[0].progress_json;
+        if (dbProg && typeof dbProg === 'object') {
+          state.progress = dbProg;
+          saveState();
+          updateHUD();
+          loadLevel(state.currentLevelIndex);
+          logConsole(`☁️ โหลดความก้าวหน้าเดิมของ ${studentId} จาก Google Sheets แล้ว`, 'info');
+        }
+      }
+    } catch (_) {}
   }
 }
 
@@ -953,6 +999,13 @@ function exportProgress() {
 
 // --- Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.GSheetsDB) {
+    window.GSheetsDB.init('data/cloud-config.json').then((cfg) => {
+      if (!cfg || !cfg.gas_webapp_url) {
+        window.GSheetsDB.init('../data/cloud-config.json');
+      }
+    });
+  }
   loadState();
   registerCustomBlocks();
   updateHUD();
@@ -1095,11 +1148,36 @@ document.addEventListener('DOMContentLoaded', () => {
       const pin = sessionStorage.getItem('aq_admin_pin') || '';
       tbody.innerHTML = '<tr><td colspan="7" class="muted">กำลังดึงข้อมูลจากฐานข้อมูล...</td></tr>';
       try {
-        const res = await fetch('api/admin.php?action=report', {
-          headers: { 'X-Admin-Pin': pin }
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Unauthorized');
+        let data = null;
+        try {
+          const res = await fetch('api/admin.php?action=report', {
+            headers: { 'X-Admin-Pin': pin }
+          });
+          data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Unauthorized');
+        } catch (phpErr) {
+          if (phpErr && phpErr.message === 'Unauthorized') throw phpErr;
+          if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+            const gs = await window.GSheetsDB.list('BlocklyProgress');
+            const progMap = new Map();
+            (gs.rows || []).forEach((r) => progMap.set(String(r.student_id), r));
+            const merged = CS2027_REQUIRED_ROSTER.map((stu) => {
+              const p = progMap.get(stu.student_id);
+              return {
+                student_id: stu.student_id,
+                full_name: stu.full_name,
+                section: stu.section,
+                rank_title: p ? (p.rank_title || 'Novice Coder') : 'ยังไม่เริ่มเล่น',
+                passed_count: p ? Number(p.passed_count || 0) : 0,
+                total_stars: p ? Number(p.total_stars || 0) : 0,
+                total_xp: p ? Number(p.total_xp || 0) : 0
+              };
+            });
+            data = { ok: true, source: gs.offline ? 'Offline Cache' : 'Google Sheets', rows: merged };
+          } else {
+            throw phpErr;
+          }
+        }
         srcEl.textContent = `${data.rows.length} คน (${data.source})`;
         tbody.innerHTML = data.rows
           .map(

@@ -242,7 +242,33 @@
         listEl.appendChild(card);
       });
     } catch {
-      listEl.innerHTML = '<div class="empty-state">ไม่สามารถเชื่อมต่อ api/submit.php ได้ (กรุณาตรวจสอบว่าเปิด Apache และ MySQL ใน XAMPP แล้ว)</div>';
+      if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+        try {
+          const gs = await window.GSheetsDB.list('CTLabV4Submissions', { student_id: studentId });
+          const rows = (gs && gs.rows) ? gs.rows : [];
+          if (rows.length > 0) {
+            listEl.replaceChildren();
+            rows.slice().reverse().forEach((item) => {
+              const card = document.createElement('div');
+              card.className = 'history-card';
+              card.innerHTML = `
+                <div class="history-card-top">
+                  <strong>#${escapeHtml(item.id || '-')} · ${escapeHtml(DISPLAY_LABELS[item.module_id] || item.module_id || 'ภาพรวม')}</strong>
+                  <span class="badge badge-graded">Google Sheets</span>
+                </div>
+                <div class="history-meta">
+                  <span>ผ่าน: <b>${item.completed_count || 0}/${item.total_modules || 9}</b></span>
+                  <span>คะแนนระบบ: <b>${item.auto_score || 0}</b></span>
+                  <span>คะแนน AI: <b>${item.ai_score !== '' && item.ai_score != null ? item.ai_score : '—'}</b></span>
+                  <span>ส่งเมื่อ: ${escapeHtml(item.submitted_at || '')}</span>
+                </div>`;
+              listEl.appendChild(card);
+            });
+            return;
+          }
+        } catch (_) {}
+      }
+      listEl.innerHTML = '<div class="empty-state">ไม่สามารถเชื่อมต่อฐานข้อมูลได้</div>';
     }
   }
 
@@ -539,6 +565,21 @@
         if (!res.ok || !data.ok) {
           setStatusBox(data.error || 'เกิดข้อผิดพลาดในการส่งงาน', 'bad');
         } else {
+          if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+            window.GSheetsDB.insert('CTLabV4Submissions', {
+              student_id: studentId,
+              full_name: fullName,
+              section,
+              module_id: moduleId,
+              completed_count: data.completed_count ?? 0,
+              total_modules: data.total_modules ?? 9,
+              auto_score: data.auto_score ?? 0,
+              ai_score: data.ai_score ?? data.auto_score ?? 0,
+              status: data.status || 'submitted',
+              payload_json: collectSnapshot(),
+              student_note: studentNote
+            }).catch(() => {});
+          }
           const aiTxt = (data.ai_score !== null && data.ai_score !== undefined)
             ? ` · คะแนน AI: ${data.ai_score}% (${data.status === 'graded' ? 'ตรวจแล้วอัตโนมัติ' : (data.status === 'resubmit' ? 'แนะนำแก้ไขเพิ่ม' : 'รออาจารย์ยืนยัน')})`
             : '';
@@ -554,7 +595,34 @@
           }
         }
       } catch {
-        setStatusBox('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ XAMPP / MySQL ได้ กรุณาตรวจสอบว่าเปิด Apache และ MySQL แล้ว', 'bad');
+        if (window.GSheetsDB) {
+          await window.GSheetsDB.init('../data/cloud-config.json');
+          if (window.GSheetsDB.getUrl()) {
+            const done = Object.values(prog.completed || {}).filter(Boolean).length;
+            const autoScore = Math.round((done / 9) * 100);
+            const cloudRes = await window.GSheetsDB.insert('CTLabV4Submissions', {
+              student_id: studentId,
+              full_name: fullName,
+              section,
+              module_id: moduleId,
+              completed_count: done,
+              total_modules: 9,
+              auto_score: autoScore,
+              ai_score: autoScore,
+              status: 'submitted',
+              payload_json: collectSnapshot(),
+              student_note: studentNote
+            });
+            setStatusBox(
+              cloudRes && cloudRes.queued
+                ? `บันทึกคิวออฟไลน์แล้ว (จะส่งขึ้น Google Sheets อัตโนมัติเมื่อออนไลน์) · ผ่าน ${done}/9 กิจกรรม (${autoScore}%)`
+                : `ส่งงานขึ้น Google Sheets + Drive JSON สำเร็จ! ผ่าน ${done}/9 กิจกรรม (คะแนนระบบ ${autoScore}%)`,
+              'good'
+            );
+            return;
+          }
+        }
+        setStatusBox('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตั้งค่า gas_webapp_url ใน CS2027/data/cloud-config.json หรือเปิดผ่าน XAMPP', 'bad');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = '📤 ส่งงานบันทึกลงฐานข้อมูล';

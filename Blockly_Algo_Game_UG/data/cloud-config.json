@@ -1,0 +1,6 @@
+{
+  "mode": "auto",
+  "gas_webapp_url": "https://script.google.com/macros/s/AKfycbxjmKab5K-3tlMbAQRVvG1sx9ljgbbdoeKHvCNaFhgTh9lAuSPceCMjbvnIp1iIcfAxDQ/exec",
+  "drive_json_filename": "algoquest_ug_snapshot.json",
+  "dual_sync_on_php": true
+}

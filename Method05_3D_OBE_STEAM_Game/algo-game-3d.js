@@ -929,6 +929,7 @@ const CS2027_FALLBACK_ROSTER = [
 ];
 
 async function loadRoster() {
+  if (window.GSheetsDB) window.GSheetsDB.init('../data/cloud-config.json');
   let apiStudents = [];
   try {
     const res = await fetch('api.php');
@@ -1124,6 +1125,18 @@ document.getElementById('btn-submit-obe').onclick = async () => {
       body: JSON.stringify(payload)
     });
   } catch (_) {}
+
+  if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+    window.GSheetsDB.upsert('Method05Scores', 'student_id', {
+      student_id: state.currentStudent.student_id,
+      full_name: state.currentStudent.full_name,
+      section: state.currentStudent.section || '',
+      score: score,
+      stars: passedCount,
+      level_reached: passedCount,
+      payload_json: payload
+    }).catch(() => {});
+  }
 
   sfx.win();
   showToast(`ส่งผลคะแนน OBE STEAM (${score}/100) และบันทึกผลวิเคราะห์ลงฐานข้อมูลสำเร็จ!`, 'ok');

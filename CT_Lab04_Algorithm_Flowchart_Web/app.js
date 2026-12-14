@@ -2509,11 +2509,38 @@
         listEl.appendChild(card);
       });
     } catch {
-      listEl.innerHTML = '<div class="empty-state">ไม่สามารถเชื่อมต่อ api/submit.php ได้</div>';
+      if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+        try {
+          const gs = await window.GSheetsDB.list('CTLab04Submissions', { student_id: sid });
+          const rows = (gs && gs.rows) ? gs.rows : [];
+          if (rows.length > 0) {
+            listEl.replaceChildren();
+            rows.slice().reverse().forEach((item) => {
+              const card = document.createElement('div');
+              card.className = 'history-card';
+              card.innerHTML = `
+                <div class="history-card-top">
+                  <strong>#${esc(item.id || '-')} · ${esc(DISPLAY_LABELS[item.module_id] || item.module_id || 'ภาพรวม')}</strong>
+                  <span class="badge badge-graded">Google Sheets</span>
+                </div>
+                <div class="history-meta">
+                  <span>ผ่าน: <b>${item.completed_count || 0}/${item.total_modules || 4}</b></span>
+                  <span>คะแนนระบบ: <b>${item.auto_score || 0}</b></span>
+                  <span>คะแนน AI: <b>${item.ai_score !== '' && item.ai_score != null ? item.ai_score : '—'}</b></span>
+                  <span>ส่งเมื่อ: ${esc(item.submitted_at || '')}</span>
+                </div>`;
+              listEl.appendChild(card);
+            });
+            return;
+          }
+        } catch (_) {}
+      }
+      listEl.innerHTML = '<div class="empty-state">ไม่สามารถเชื่อมต่อฐานข้อมูลได้</div>';
     }
   }
 
   function initSubmissionModal() {
+    if (window.GSheetsDB) window.GSheetsDB.init('../data/cloud-config.json');
     $('open-submit-modal')?.addEventListener('click', () => openSubmitModal('all'));
     $('sub-close-btn')?.addEventListener('click', () => $('submit-dialog')?.close());
 
@@ -2598,6 +2625,21 @@
           $('sub-feedback').className = 'feedback bad';
           $('sub-feedback').textContent = data.error || 'ส่งงานไม่สำเร็จ';
         } else {
+          if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+            window.GSheetsDB.insert('CTLab04Submissions', {
+              student_id: sid,
+              full_name: fname,
+              section: sec,
+              module_id: $('sub-scope').value,
+              completed_count: Object.values(prog.completed || {}).filter(Boolean).length,
+              total_modules: Object.keys(MODULE_LABELS).length,
+              auto_score: data.auto_score ?? 0,
+              ai_score: data.ai_score ?? data.auto_score ?? 0,
+              status: 'submitted',
+              payload_json: snapshot,
+              student_note: $('sub-note').value.trim()
+            }).catch(() => {});
+          }
           $('sub-feedback').className = 'feedback good';
           $('sub-feedback').textContent = `ส่งงาน #${data.submission_id} สำเร็จ! คะแนน AI: ${data.ai_score ?? data.auto_score}%`;
           if (data.ai_score !== null && data.ai_score !== undefined) {
@@ -2616,6 +2658,21 @@
         const aiScore = Math.min(100, simScore + seqScore + subjScore);
         const aiRubric = { simulation: simScore, sequencing: seqScore, subjective: subjScore };
         const aiFeedback = `ตรวจประเมินอัตโนมัติ (CT-Lab04 Hybrid AI): ผ่านกิจกรรมจำลอง ${done}/${keys.length} โมดูล คะแนนรวม ${aiScore}%`;
+        if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+          await window.GSheetsDB.insert('CTLab04Submissions', {
+            student_id: sid,
+            full_name: fname,
+            section: sec,
+            module_id: $('sub-scope').value,
+            completed_count: done,
+            total_modules: keys.length,
+            auto_score: autoScore,
+            ai_score: aiScore,
+            status: 'submitted',
+            payload_json: snapshot,
+            student_note: $('sub-note').value.trim()
+          }).catch(() => {});
+        }
         const localSubs = JSON.parse(localStorage.getItem('ct04_local_submissions_v1') || '[]');
         const newId = localSubs.length > 0 ? Math.max(...localSubs.map((x) => Number(x.id) || 0)) + 1 : 1;
         localSubs.unshift({
