@@ -2318,6 +2318,21 @@
           fb.className = 'feedback bad';
           fb.textContent = data.error || 'ส่งคำตอบไม่สำเร็จ';
         } else {
+          if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+            window.GSheetsDB.insert('CTLab04Submissions', {
+              student_id: st.student_id,
+              full_name: st.full_name,
+              section: st.section,
+              module_id: 'assessment',
+              completed_count: Object.keys(answers).length,
+              total_modules: 5,
+              auto_score: data.ai_score ?? 100,
+              ai_score: data.ai_score ?? 100,
+              status: 'submitted',
+              payload_json: { answers },
+              student_note: $('ch-note')?.value.trim() || ''
+            }).catch(() => {});
+          }
           fb.className = 'feedback good';
           fb.textContent = data.ai_safe_feedback ? `${data.message} — ${data.ai_safe_feedback}` : data.message;
           const prog = loadProgress();
@@ -2327,6 +2342,37 @@
           toast('ส่งคำตอบแบบทดสอบสำเร็จ');
         }
       } catch {
+        if (window.GSheetsDB) {
+          await window.GSheetsDB.init('../data/cloud-config.json');
+          if (window.GSheetsDB.getUrl()) {
+            const ansCount = Object.keys(answers).length;
+            const noteTxt = $('ch-note')?.value.trim() || '';
+            const hybridScore = Math.min(100, Math.round((ansCount / 5) * 80) + (noteTxt.length >= 10 ? 20 : 10));
+            const cloudRes = await window.GSheetsDB.insert('CTLab04Submissions', {
+              student_id: st.student_id,
+              full_name: st.full_name,
+              section: st.section,
+              module_id: 'assessment',
+              completed_count: ansCount,
+              total_modules: 5,
+              auto_score: hybridScore,
+              ai_score: hybridScore,
+              status: 'submitted',
+              payload_json: { answers },
+              student_note: noteTxt
+            });
+            const prog = loadProgress();
+            prog.completed.assessment = true;
+            saveProgress(prog);
+            refreshProgressUI();
+            fb.className = 'feedback good';
+            fb.textContent = cloudRes && cloudRes.queued
+              ? `บันทึกคำตอบในคิวออฟไลน์แล้ว (จะส่งขึ้น Google Sheets อัตโนมัติเมื่อออนไลน์) · ตอบครบ ${ansCount}/5 ข้อ`
+              : `ส่งคำตอบแบบทดสอบขึ้น Google Sheets สำเร็จ! (บันทึก ${ansCount}/5 ข้อ · คะแนนเบื้องต้น ${hybridScore}%)`;
+            toast('ส่งคำตอบแบบทดสอบขึ้น Google Sheets สำเร็จ');
+            return;
+          }
+        }
         fb.className = 'feedback bad';
         fb.textContent = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
       } finally {
