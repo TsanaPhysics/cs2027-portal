@@ -13,14 +13,15 @@
   const LS_CACHE = 'gsheets_db_local_cache_v1';
   const LS_URL_OVERRIDE = 'gsheets_db_url_override';
 
-  let config = { gas_webapp_url: '', mode: 'auto', drive_json_filename: 'database_snapshot.json' };
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxjmKab5K-3tlMbAQRVvG1sx9ljgbbdoeKHvCNaFhgTh9lAuSPceCMjbvnIp1iIcfAxDQ/exec';
+  let config = { gas_webapp_url: DEFAULT_GAS_URL, mode: 'auto', drive_json_filename: 'database_snapshot.json' };
 
   function getUrl() {
     try {
       const ov = root.localStorage && root.localStorage.getItem(LS_URL_OVERRIDE);
       if (ov && ov.trim()) return ov.trim();
     } catch (_) {}
-    return String(config.gas_webapp_url || '').trim();
+    return String(config.gas_webapp_url || DEFAULT_GAS_URL).trim();
   }
 
   function setUrl(url) {
