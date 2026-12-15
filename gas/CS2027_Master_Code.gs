@@ -30,7 +30,8 @@ const TABLES_SCHEMA = {
   BlocklySolutions: ['level_id', 'teaching_note', 'solution_xml', 'updated_by', 'updated_at'],
   CTLab04Submissions: ['id', 'student_id', 'full_name', 'section', 'module_id', 'completed_count', 'total_modules', 'auto_score', 'ai_score', 'status', 'payload_json', 'student_note', 'submitted_at'],
   CTLabV4Submissions: ['id', 'student_id', 'full_name', 'section', 'module_id', 'completed_count', 'total_modules', 'auto_score', 'ai_score', 'status', 'payload_json', 'student_note', 'submitted_at'],
-  Method05Scores: ['student_id', 'full_name', 'section', 'score', 'stars', 'level_reached', 'payload_json', 'updated_at']
+  Method05Scores: ['student_id', 'full_name', 'section', 'score', 'stars', 'level_reached', 'payload_json', 'updated_at'],
+  Certificates: ['cert_id', 'learner_id', 'full_name', 'affiliation', 'track', 'score_summary', 'issued_at']
 };
 
 function getSpreadsheet_() {

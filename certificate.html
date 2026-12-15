@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบออกเกียรติบัตรออนไลน์ — CS2027 RBRU Open Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="js/cloud-sync.js?v=20261215"></script>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --primary:#3b82f6; --gold:#d97706; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans Thai',sans-serif; padding:24px 16px 60px; }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:12px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+    input, select { width:100%; padding:9px 11px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-family:inherit; font-size:13px; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .btn { border:none; border-radius:8px; padding:9px 16px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-gold { background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; }
+    .btn-outline { background:transparent; border:1px solid #334155; color:#e2e8f0; }
+
+    /* Printable A4 Landscape Certificate */
+    .cert-frame {
+      background: #fffdf7;
+      color: #0f172a;
+      font-family: 'Sarabun', sans-serif;
+      border: 14px double #1e3a8a;
+      outline: 4px solid #d97706;
+      outline-offset: -22px;
+      padding: 46px 56px;
+      border-radius: 6px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .cert-org { font-size: 15px; font-weight: 700; color: #1e3a8a; letter-spacing: 0.4px; }
+    .cert-title { font-size: 34px; font-weight: 800; color: #0f172a; margin: 10px 0 4px; }
+    .cert-sub { font-size: 16px; color: #475569; margin-bottom: 18px; }
+    .cert-name { font-size: 32px; font-weight: 800; color: #1e3a8a; border-bottom: 2px solid #d97706; display: inline-block; padding: 2px 36px 6px; margin: 6px 0 8px; }
+    .cert-affil { font-size: 17px; font-weight: 600; color: #334155; margin-bottom: 16px; }
+    .cert-body { font-size: 18px; line-height: 1.7; color: #1e293b; max-width: 760px; margin: 0 auto 20px; }
+    .cert-stats { display: inline-flex; gap: 18px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 22px; font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 26px; }
+    .cert-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; padding: 0 30px; font-size: 14px; }
+    .cert-sig { text-align: center; }
+    .cert-sig-line { width: 220px; border-top: 1px solid #334155; margin: 34px auto 6px; }
+    .cert-serial { font-size: 12px; color: #64748b; text-align: left; }
+
+    @media (max-width: 740px) { .grid { grid-template-columns: 1fr; } .cert-frame { padding: 26px 18px; } .cert-footer { flex-direction: column; align-items: center; gap: 18px; } }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .cert-frame { box-shadow: none; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h1 style="margin:0;font-size:20px;">🏆 ระบบออกเกียรติบัตรออนไลน์ (Open Learning Certificate)</h1>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">รองรับนักศึกษาในรายวิชา บุคคลทั่วไป นักเรียน และนักศึกษาต่างสาขาที่ผ่านเกณฑ์การเรียนรู้</p>
+        </div>
+        <a href="portal.html" class="btn btn-outline">🏠 กลับหน้าหลัก CS2027</a>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>ชื่อ-นามสกุล (ที่จะปรากฏบนเกียรติบัตร)</label>
+          <input type="text" id="cert-in-name" placeholder="เช่น นางสาวสมหญิง รักเรียน">
+        </div>
+        <div>
+          <label>สถานะ / สังกัด / โรงเรียน / สาขาวิชา</label>
+          <input type="text" id="cert-in-affil" placeholder="เช่น บุคคลทั่วไป / ม.6 โรงเรียน... / สาขาวิทยาการคอมฯ">
+        </div>
+        <div>
+          <label>หลักสูตร / ฐานกิจกรรมที่ผ่าน</label>
+          <select id="cert-in-track">
+            <option value="AlgoQuest UG (Blockly 10 ด่าน & 3D)">AlgoQuest UG (Blockly 10 ด่าน &amp; 3D)</option>
+            <option value="CT-Lab 04 (ขั้นตอนวิธีและผังงาน ISO 5807)">CT-Lab 04 (ขั้นตอนวิธีและผังงาน ISO 5807)</option>
+            <option value="CT-Lab v4 (แนวคิดเชิงคำนวณ 9 กิจกรรม)">CT-Lab v4 (แนวคิดเชิงคำนวณ 9 กิจกรรม)</option>
+            <option value="CS2027 Full Computational Thinking Track">CS2027 Full Computational Thinking Track (ครบชุด)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cert-status-banner" style="margin-top:12px;font-size:13px;color:#38bdf8;">กำลังตรวจสอบผลการเรียนรู้จากเครื่อง...</div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-gold" id="btn-issue-cert">✨ ออกเกียรติบัตรและบันทึกทะเบียน (Google Sheets)</button>
+        <button type="button" class="btn btn-primary" id="btn-print-cert">🖨️ พิมพ์ / บันทึกเป็น PDF (A4)</button>
+        <a href="Blockly_Algo_Game_UG/" class="btn btn-outline">🧩 ไปทำเกม Blockly 10 ด่าน</a>
+      </div>
+    </div>
+
+    <!-- Printable Certificate -->
+    <div class="cert-frame" id="cert-frame">
+      <div class="cert-org">สาขาวิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี</div>
+      <div class="cert-title">เกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
+      <div class="cert-sub">CERTIFICATE OF COMPLETION • RBRU OPEN COMPUTATIONAL THINKING LAB</div>
+      <div class="cert-name" id="cert-out-name">ผู้เรียนออนไลน์</div>
+      <div class="cert-affil" id="cert-out-affil">ผู้สนใจทั่วไป / นักเรียน / นักศึกษา</div>
+      <div class="cert-body">
+        ได้ผ่านการฝึกปฏิบัติการออนไลน์เชิงโต้ตอบและทดสอบความเข้าใจด้านการออกแบบขั้นตอนวิธีและแนวคิดเชิงคำนวณ<br>
+        ในหลักสูตร <strong id="cert-out-track">AlgoQuest UG (Blockly 10 ด่าน &amp; 3D)</strong><br>
+        ด้วยความมุ่งมั่นและสำเร็จตามเกณฑ์มาตรฐานการเรียนรู้ดิจิทัล
+      </div>
+      <div class="cert-stats" id="cert-out-stats">
+        <span>สถานะ: ผ่านเกณฑ์การเรียนรู้</span>
+      </div>
+      <div class="cert-footer">
+        <div class="cert-serial">
+          <div>รหัสอ้างอิง: <strong id="cert-out-id">RBRU-CS2027-PREVIEW</strong></div>
+          <div>วันที่ออกเกียรติบัตร: <span id="cert-out-date">-</span></div>
+        </div>
+        <div class="cert-sig">
+          <div class="cert-sig-line"></div>
+          <div><strong>ผู้ช่วยศาสตราจารย์ ดร.ชีวะ ทัศนา</strong></div>
+          <div style="font-size:12px;color:#475569;">อาจารย์ผู้รับผิดชอบโครงการและระบบปฏิบัติการออนไลน์ CS2027</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const nameIn = document.getElementById('cert-in-name');
+      const affilIn = document.getElementById('cert-in-affil');
+      const trackIn = document.getElementById('cert-in-track');
+      const statusEl = document.getElementById('cert-status-banner');
+
+      let learnerId = 'PUBLIC';
+      let scoreSummary = 'ผ่านเกณฑ์การฝึกปฏิบัติ';
+      let qualified = false;
+
+      // Read local progress from AlgoQuest UG & CT-Lab
+      try {
+        const aqRaw = localStorage.getItem('algoquest_ug_v1');
+        if (aqRaw) {
+          const aq = JSON.parse(aqRaw);
+          if (aq.profile) {
+            if (aq.profile.studentId) learnerId = aq.profile.studentId;
+            if (aq.profile.name) nameIn.value = aq.profile.name;
+            if (aq.profile.section) affilIn.value = aq.profile.section;
+          }
+          const prog = aq.progress || {};
+          const passed = Object.values(prog).filter((p) => p && p.passed).length;
+          const stars = Object.values(prog).reduce((s, p) => s + (p && p.passed ? (p.stars || 0) : 0), 0);
+          if (passed > 0) {
+            scoreSummary = `AlgoQuest UG: ผ่าน ${passed}/10 ด่าน · ${stars}/30 ดาว`;
+            if (passed >= 5) qualified = true;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const ct04Raw = localStorage.getItem('ct04_progress_v1');
+        if (ct04Raw) {
+          const ct04 = JSON.parse(ct04Raw);
+          const done = Object.values(ct04.completed || {}).filter(Boolean).length;
+          if (done >= 3) {
+            qualified = true;
+            scoreSummary = `CT-Lab 04: ผ่าน ${done}/4 โมดูล`;
+          }
+        }
+      } catch (_) {}
+
+      statusEl.textContent = qualified
+        ? `✅ ผ่านเกณฑ์การรับเกียรติบัตรแล้ว (${scoreSummary})`
+        : `ℹ️ หมายเหตุ: แนะนำให้ผ่านอย่างน้อย 5 ด่านใน AlgoQuest UG หรือ 3 โมดูลใน CT-Lab 04 ก่อนพิมพ์เกียรติบัตร (ปัจจุบัน: ${scoreSummary})`;
+      statusEl.style.color = qualified ? '#34d399' : '#fbbf24';
+
+      function syncPreview() {
+        document.getElementById('cert-out-name').textContent = nameIn.value.trim() || 'ผู้เรียนออนไลน์';
+        document.getElementById('cert-out-affil').textContent = affilIn.value.trim() || 'บุคคลทั่วไป / นักเรียน / นักศึกษา';
+        document.getElementById('cert-out-track').textContent = trackIn.value;
+        document.getElementById('cert-out-stats').innerHTML = `<span>ผลสัมฤทธิ์: ${scoreSummary}</span>`;
+        document.getElementById('cert-out-date').textContent = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+      }
+
+      [nameIn, affilIn, trackIn].forEach((el) => el.addEventListener('input', syncPreview));
+      syncPreview();
+
+      if (window.GSheetsDB) window.GSheetsDB.init('data/cloud-config.json');
+
+      document.getElementById('btn-issue-cert').addEventListener('click', async () => {
+        const nm = nameIn.value.trim();
+        if (!nm) {
+          alert('กรุณากรอกชื่อ-นามสกุลที่จะแสดงบนเกียรติบัตร');
+          nameIn.focus();
+          return;
+        }
+        const certId = 'RBRU-CS2027-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('cert-out-id').textContent = certId;
+        syncPreview();
+
+        if (window.GSheetsDB && window.GSheetsDB.getUrl()) {
+          await window.GSheetsDB.insert('Certificates', {
+            cert_id: certId,
+            learner_id: learnerId,
+            full_name: nm,
+            affiliation: affilIn.value.trim() || 'บุคคลทั่วไป',
+            track: trackIn.value,
+            score_summary: scoreSummary
+          });
+        }
+        alert(`🎉 ออกเกียรติบัตรเลขที่ ${certId} เรียบร้อยแล้ว! กดปุ่ม "🖨️ พิมพ์ / บันทึกเป็น PDF" เพื่อดาวน์โหลด`);
+      });
+
+      document.getElementById('btn-print-cert').addEventListener('click', () => {
+        syncPreview();
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>

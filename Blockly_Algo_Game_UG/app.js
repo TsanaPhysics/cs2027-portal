@@ -272,6 +272,10 @@ async function fetchStudentRoster() {
       if (state.profile.section === sec) opt.selected = true;
       secSelect.appendChild(opt);
     });
+    const pubOpt = document.createElement('option');
+    pubOpt.value = '__PUBLIC__';
+    pubOpt.textContent = '🌐 บุคคลทั่วไป / นักเรียน / ต่างสาขา (ลงทะเบียนใหม่)';
+    secSelect.appendChild(pubOpt);
 
     populateStudentsBySection(secSelect.value);
   } catch (err) {
@@ -1103,6 +1107,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const selectSectionDb = document.getElementById('select-section-db');
   if (selectSectionDb) {
     selectSectionDb.addEventListener('change', () => {
+      if (selectSectionDb.value === '__PUBLIC__') {
+        const stuSelect = document.getElementById('select-student-db');
+        if (stuSelect) {
+          stuSelect.disabled = true;
+          stuSelect.innerHTML = '<option value="">-- กรอกชื่อ-นามสกุล และสังกัดด้านล่างได้เลย --</option>';
+        }
+        document.getElementById('input-student-id').value = `PUB-${Math.floor(1000 + Math.random() * 9000)}`;
+        document.getElementById('input-student-sec').value = 'บุคคลทั่วไป';
+        document.getElementById('input-student-name').value = '';
+        document.getElementById('input-student-name').focus();
+        return;
+      }
       populateStudentsBySection(selectSectionDb.value);
       document.getElementById('input-student-sec').value = selectSectionDb.value;
       document.getElementById('input-student-id').value = '';
@@ -1129,13 +1145,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const saveStudentBtn = document.getElementById('btn-save-student');
   if (saveStudentBtn) {
     saveStudentBtn.addEventListener('click', async () => {
-      state.profile.studentId = document.getElementById('input-student-id').value.trim();
-      state.profile.name = document.getElementById('input-student-name').value.trim();
-      state.profile.section = document.getElementById('input-student-sec').value.trim();
+      let sid = document.getElementById('input-student-id').value.trim();
+      const sname = document.getElementById('input-student-name').value.trim();
+      const ssec = document.getElementById('input-student-sec').value.trim() || 'บุคคลทั่วไป';
+      if (!sname) {
+        alert('กรุณากรอกชื่อ-นามสกุล');
+        return;
+      }
+      if (!sid) {
+        sid = `PUB-${Math.floor(1000 + Math.random() * 9000)}`;
+        document.getElementById('input-student-id').value = sid;
+      }
+      state.profile.studentId = sid;
+      state.profile.name = sname;
+      state.profile.section = ssec;
       saveState();
       updateHUD();
       document.getElementById('student-modal').hidden = true;
-      logConsole(`บันทึกข้อมูลนักศึกษา: ${state.profile.studentId} ${state.profile.name}`, 'info');
+      logConsole(`บันทึกข้อมูลผู้เรียน: ${state.profile.studentId} ${state.profile.name} (${state.profile.section})`, 'info');
       await loadProgressFromDB(state.profile.studentId);
     });
   }
