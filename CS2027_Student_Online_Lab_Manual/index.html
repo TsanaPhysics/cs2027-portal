@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คู่มือใช้งานระบบสำหรับนักศึกษา CS2027 | ขั้นตอนและวิธีการปฏิบัติการออนไลน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --accent: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+    .hero {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 22px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .hero img {
+      width: 100%;
+      border-radius: 12px;
+      border: 2px solid rgba(245, 158, 11, 0.5);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-amber { background: var(--amber); color: #0f172a; }
+    .btn-outline { border: 1px solid #334155; color: var(--text); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 18px; color: #93c5fd; }
+    .kda-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kda-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .kda-box strong { color: #34d399; display: block; margin-bottom: 4px; }
+    ol, ul { margin: 8px 0 0; padding-left: 22px; color: #cbd5e1; }
+    li { margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 9px 10px; text-align: left; }
+    th { color: #93c5fd; background: #0f172a; }
+    a.link { color: #38bdf8; text-decoration: none; word-break: break-all; }
+    a.link:hover { text-decoration: underline; }
+    .sim-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; margin-top: 12px; }
+    .sim-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .sim-btn { border: 1px solid #334155; background: #1e293b; color: #f1f5f9; padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .sim-btn.primary { background: var(--primary); border-color: var(--primary); }
+    .sim-btn.accent { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .fc-box { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 10px; background: #070d1a; border: 1px solid #1e293b; border-radius: 10px; }
+    .fc-node { padding: 6px 12px; border-radius: 8px; border: 1px solid #334155; background: #111827; font-size: 12px; color: #cbd5e1; width: 100%; text-align: center; transition: all 0.15s; }
+    .fc-node.active { border-color: #38bdf8; background: rgba(56,189,248,0.22); color: #fff; font-weight: 700; transform: scale(1.02); }
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero img { max-width: 220px; margin: 0 auto; }
+      .kda-grid, .sim-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img src="figures/cover_art.jpg" alt="หน้าปกคู่มือปฏิบัติการออนไลน์ CS2027">
+      <div>
+        <span class="badge">RBRU CHAIYAPRUEK MODEL • KDA ACTIVE LEARNING</span>
+        <h1>คู่มือใช้งานระบบสำหรับนักศึกษา<br>ขั้นตอนและวิธีการปฏิบัติการออนไลน์ (CS2027)</h1>
+        <p style="color:var(--muted);margin:0;">ผู้ช่วยศาสตราจารย์ ดร.ชีวะ ทัศนา • สาขาวิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="../index.html">🏠 กลับหน้าหลัก CS2027</a>
+          <a class="btn btn-amber" href="main.pdf" target="_blank">📄 ดาวน์โหลดคู่มือฉบับเต็ม (PDF B5)</a>
+          <a class="btn btn-outline" href="../Blockly_Algo_Game_UG/">🎮 เข้าสู่เกม Blockly 10 ด่าน</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>1. กรอบการเรียนรู้ชัยพฤกษ์โมเดล (KDA Model)</h2>
+      <div class="kda-grid">
+        <div class="kda-box">
+          <strong>1. Know (รู้หลักการ)</strong>
+          ศึกษาแนวคิด IPO, รหัสลำลอง, ผังงานมาตรฐาน ISO 5807 และตัวอย่างโจทย์ในระบบ
+        </div>
+        <div class="kda-box">
+          <strong>2. Drills (ฝึกซ้อมเสมือนจริง)</strong>
+          ทดลองรันใน Simulator 2D/3D, ตรวจสอบ Live Variables และดู Flowchart อัตโนมัติ
+        </div>
+        <div class="kda-box">
+          <strong>3. Action (ปฏิบัติและส่งตรวจ)</strong>
+          กดทดสอบ Judge ให้ผ่านทุก Test Case แล้วกดส่งงานเพื่อบันทึกคะแนนลง Google Sheets
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. ลิงก์เข้าสู่ระบบปฏิบัติการออนไลน์ทั้งหมด</h2>
+      <table>
+        <thead>
+          <tr><th>ระบบปฏิบัติการ</th><th>ลิงก์เข้าใช้งาน (GitHub Pages)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>หน้าหลักรวมระบบ CS2027</td>
+            <td><a class="link" href="https://tsanaphysics.github.io/cs2027-portal/" target="_blank">https://tsanaphysics.github.io/cs2027-portal/</a></td>
+          </tr>
+          <tr>
+            <td>1. ห้องปฏิบัติการแนวคิดเชิงคำนวณ (CT-Lab v4)</td>
+            <td><a class="link" href="https://tsanaphysics.github.io/cs2027-portal/CT_Lab_v4_Web/" target="_blank">.../CT_Lab_v4_Web/</a></td>
+          </tr>
+          <tr>
+            <td>2. ห้องปฏิบัติการขั้นตอนวิธีและผังงาน (CT-Lab 04)</td>
+            <td><a class="link" href="https://tsanaphysics.github.io/cs2027-portal/CT_Lab04_Algorithm_Flowchart_Web/" target="_blank">.../CT_Lab04_Algorithm_Flowchart_Web/</a></td>
+          </tr>
+          <tr>
+            <td>3. เกมออกแบบอัลกอริทึม 10 ด่าน (AlgoQuest UG)</td>
+            <td><a class="link" href="https://tsanaphysics.github.io/cs2027-portal/Blockly_Algo_Game_UG/" target="_blank">.../Blockly_Algo_Game_UG/</a></td>
+          </tr>
+          <tr>
+            <td>4. เกม 3 มิติบูรณาการ (Method 05)</td>
+            <td><a class="link" href="https://tsanaphysics.github.io/cs2027-portal/Method05_3D_OBE_STEAM_Game/" target="_blank">.../Method05_3D_OBE_STEAM_Game/</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. ขั้นตอนการระบุตัวตนและการส่งงานออนไลน์</h2>
+      <ol>
+        <li>เข้าสู่ระบบปฏิบัติการที่ต้องการ จากนั้นกดปุ่ม <strong>เลือกนักศึกษา</strong> (หรือเปิดหน้าต่างส่งงาน)</li>
+        <li><strong>ขั้นที่ 1 เลือกสาขา / หมู่เรียน</strong> เช่น <code>661/วิทย์</code> หรือ <code>661/ฟิสิกส์</code></li>
+        <li><strong>ขั้นที่ 2 เลือกรายชื่อนักศึกษา</strong> ระบบจะเติมรหัสนักศึกษา ชื่อ-นามสกุล และดึงความก้าวหน้าเดิมให้อัตโนมัติ</li>
+        <li>ทำกิจกรรม / ใบงาน / ด่านให้ครบถ้วน แล้วกดปุ่ม <strong>📤 ส่งงาน / บันทึกคะแนน</strong></li>
+        <li>ระบบจะบันทึกข้อมูลลง Google Sheets พร้อมสำรองไฟล์ JSON บน Google Drive (หากอินเทอร์เน็ตหลุด ระบบจะเก็บไว้ในคิวออฟไลน์แล้วส่งให้อัตโนมัติเมื่อออนไลน์)</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>4. วิธีปฏิบัติการเกม AlgoQuest UG (Blockly 10 ด่าน + Flowchart + 3D)</h2>
+      <ol>
+        <li>ลากบล็อกจากหมวดหมู่ด้านซ้ายมาต่อในพื้นที่ทำงาน (ด่าน 1–10 ตั้งแต่เงื่อนไข, ลูป, Array, Binary Search จนถึง Sorting)</li>
+        <li>เปิดแท็บ <strong>🔀 Flowchart</strong> ด้านขวาเพื่อดูผังงานมาตรฐาน ISO 5807 ที่สร้างอัตโนมัติ (ดาวน์โหลดเป็น <code>.svg</code> ได้)</li>
+        <li>กดปุ่ม <strong>⚡ ทดลองรัน</strong> เพื่อชมการทำงานทีละขั้นตอนบน <strong>🎬 3D Simulator</strong> ด้านล่างผังงาน</li>
+        <li>กดปุ่ม <strong>▶ ทดสอบ &amp; ส่งตรวจ (Judge)</strong> เพื่อตรวจ Test Cases (เกณฑ์ 3 ดาว: ผ่านทุก Test Case, จำนวนบล็อก ≤ Par, และ Steps เหมาะสม)</li>
+        <li>เมื่อผ่านแล้ว กดปุ่ม <strong>📤 ส่งงาน / บันทึกคะแนน</strong> ด้านบนขวา</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>5. ห้องทดลองจำลองแบบโต้ตอบ 2D / 3D แบบเรียลไทม์ (Real-Time Interactive Simulation)</h2>
+      <p style="color:var(--muted);margin:0;">ทดลองควบคุมการทำงานของอัลกอริทึมและระบบซิงก์ข้อมูล Google Sheets + Drive JSON ได้ทันทีในหน้านี้</p>
+      <div class="sim-toolbar">
+        <button type="button" class="sim-btn primary" id="sim-mode-algo">📊 โหมดอัลกอริทึม 2D Flowchart + 3D</button>
+        <button type="button" class="sim-btn" id="sim-mode-pipe">☁️ โหมดจำลอง 3D ส่งงาน Google Sheets</button>
+      </div>
+      <div class="sim-toolbar" id="sim-algo-controls">
+        <select id="sim-algo-select" class="sim-btn">
+          <option value="sort">Selection Sort O(N²)</option>
+          <option value="bsearch">Binary Search O(log N)</option>
+        </select>
+        <button type="button" class="sim-btn accent" id="sim-play">▶ รัน / หยุด (Real-Time)</button>
+        <button type="button" class="sim-btn" id="sim-step">⏭ ทีละขั้น (Step)</button>
+        <button type="button" class="sim-btn" id="sim-randomize">🎲 สุ่มชุดข้อมูล</button>
+      </div>
+      <div class="sim-toolbar" id="sim-pipe-controls" style="display:none;">
+        <button type="button" class="sim-btn accent" id="sim-send-packet">📤 จำลองส่งงาน (3D Packet)</button>
+        <button type="button" class="sim-btn" id="sim-toggle-offline">🔌 จำลองเน็ตหลุด (Offline)</button>
+      </div>
+      <div id="sim-status-text" style="margin-top:8px;font-size:13px;color:#38bdf8;font-weight:600;">พร้อมจำลอง</div>
+      <div class="sim-grid">
+        <div id="sim-2d-panel">
+          <div class="fc-box">
+            <div class="fc-node" data-node="start">เริ่มต้น (START)</div>
+            <div class="fc-node" data-node="outer">วนลูปหลัก / กำหนดช่วง</div>
+            <div class="fc-node" data-node="compare">เปรียบเทียบค่า / ตรวจสอบเงื่อนไข</div>
+            <div class="fc-node" data-node="update">ปรับปรุงตัวแปรชี้ตำแหน่ง</div>
+            <div class="fc-node" data-node="swap">สลับข้อมูล / เลื่อนขอบเขต</div>
+            <div class="fc-node" data-node="end">สิ้นสุด (END)</div>
+          </div>
+          <canvas id="manual-2d-canvas" width="380" height="125" style="width:100%;margin-top:8px;background:#070d1a;border:1px solid #1e293b;border-radius:10px;"></canvas>
+        </div>
+        <div id="manual-3d-stage" style="min-height:280px;border-radius:10px;border:1px solid #334155;background:#070d1a;overflow:hidden;"></div>
+      </div>
+    </section>
+  </div>
+  <script src="sim_manual.js?v=20261215"></script>
+</body>
+</html>

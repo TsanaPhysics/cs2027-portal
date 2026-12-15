@@ -1,0 +1,408 @@
+%!TEX program = xelatex
+\documentclass[11pt,twoside]{book}
+
+% ---------- 1. Page Geometry (Standard Academic B5: 176 x 250 mm) ----------
+\usepackage[
+    paperwidth=176mm,
+    paperheight=250mm,
+    top=24mm,
+    bottom=24mm,
+    inner=25mm,
+    outer=20mm,
+    headsep=8mm,
+    footskip=12mm
+]{geometry}
+\setlength{\headheight}{14.5pt}
+
+% ---------- 2. Thai Unicode & Typography (XeLaTeX) ----------
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{thai}
+\setotherlanguage{english}
+
+\gappto\captionsthai{%
+    \renewcommand{\contentsname}{สารบัญ}%
+    \renewcommand{\listfigurename}{สารบัญภาพ}%
+    \renewcommand{\listtablename}{สารบัญตาราง}%
+    \renewcommand{\bibname}{เอกสารอ้างอิงและบรรณานุกรม}%
+    \renewcommand{\figurename}{ภาพที่}%
+    \renewcommand{\tablename}{ตารางที่}%
+    \renewcommand{\chaptername}{บทที่}%
+}
+
+\setmainfont{Sarabun}[
+    UprightFont = * Regular,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic,
+    Scale = 1.0
+]
+\newfontfamily\thaifont{Sarabun}[Script=Thai,
+    UprightFont = * Regular,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic,
+    Scale = 1.0
+]
+\setmonofont{Sarabun}
+\newfontfamily\thaifonttt{Sarabun}[Script=Thai]
+\newfontfamily\displayfont{Sarabun}[
+    UprightFont = * Regular,
+    BoldFont = * Bold,
+    Scale = 1.0
+]
+
+\usepackage{indentfirst}
+\usepackage[indentafter]{titlesec}
+\usepackage{caption}
+\captionsetup{labelsep=space}
+\captionsetup[table]{labelsep=space}
+
+\XeTeXlinebreaklocale "th"
+\XeTeXlinebreakskip = 0pt plus 1pt minus 0.5pt
+\linespread{1.22}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{4pt}
+
+% ---------- 3. Colors, Graphics & Boxes ----------
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\definecolor{sfNavy}{HTML}{0F172A}
+\definecolor{sfBlue}{HTML}{1E3A8A}
+\definecolor{sfTeal}{HTML}{0F766E}
+\definecolor{sfAmber}{HTML}{D97706}
+\definecolor{sfLight}{HTML}{F8FAFC}
+\definecolor{primaryColor}{HTML}{1E3A8A}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{fadings,arrows.meta,positioning,shapes.geometric}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{lastpage}
+
+\usepackage[hidelinks,unicode]{hyperref}
+
+% ---------- 4. Headers & Footers ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[C]{\displayfont\small\color{primaryColor!70}\thepage}
+\fancyhead[LE]{\displayfont\footnotesize\color{primaryColor!55}\leftmark}
+\fancyhead[RO]{\displayfont\footnotesize\color{primaryColor!55}คู่มือใช้งานระบบปฏิบัติการออนไลน์ CS2027}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\displayfont\small\color{primaryColor!70}\thepage}
+}
+
+% ---------- 5. Chapter & Section Styling (Clean Thai Naming) ----------
+\titleformat{\chapter}[display]
+  {\normalfont\displayfont\bfseries\color{sfBlue}}
+  {\fontsize{13}{16}\selectfont บทที่ \thechapter}
+  {4pt}
+  {\fontsize{20}{26}\selectfont}
+\titlespacing*{\chapter}{0pt}{10pt}{14pt}
+
+\titleformat{\section}
+  {\normalfont\displayfont\bfseries\fontsize{13.5}{18}\selectfont\color{sfNavy}}
+  {\thesection}{0.6em}{}
+
+\titleformat{\subsection}
+  {\normalfont\displayfont\bfseries\fontsize{12}{16}\selectfont\color{sfTeal}}
+  {\thesubsection}{0.6em}{}
+
+% ---------- 6. Chaiyapruek Model Custom Boxes ----------
+\newtcolorbox{kdabox}[1][กิจกรรมปฏิบัติการตามแนวทาง KDA]{
+  enhanced, breakable,
+  colback=sfLight, colframe=sfBlue,
+  boxrule=1pt, arc=6pt,
+  fonttitle=\displayfont\bfseries\color{white},
+  colbacktitle=sfBlue,
+  title={#1}
+}
+
+\newtcolorbox{tipbox}[1][ข้อควรปฏิบัติและคำแนะนำ]{
+  enhanced, breakable,
+  colback=sfAmber!8, colframe=sfAmber,
+  boxrule=1pt, arc=6pt,
+  fonttitle=\displayfont\bfseries\color{sfNavy},
+  colbacktitle=sfAmber!25,
+  title={#1}
+}
+
+\begin{document}
+
+% ============================================================================
+% COVER PAGE (ct-cover 3D Pixar / Ghibli + Dual-Layer Drop-Shadow Typography)
+% ============================================================================
+\frontmatter
+\thispagestyle{empty}
+\begingroup
+\XeTeXlinebreakskip = 0pt
+\begin{tikzpicture}[remember picture, overlay]
+  \begin{scope}
+    \clip (current page.south west) rectangle (current page.north east);
+    \node[anchor=center, inner sep=0pt] at (current page.center) {%
+      \includegraphics[width=\paperwidth, height=\paperheight]{figures/cover_art.jpg}%
+    };
+  \end{scope}
+
+  % Transparent dark atmospheric scrims
+  \fill[sfNavy!95!black, opacity=0.80, path fading=south]
+    (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+  \fill[sfNavy!95!black, opacity=0.86, path fading=north]
+    (current page.south west) rectangle ([yshift=5.2cm]current page.south east);
+
+  % Top Series Pill
+  \node[anchor=north, yshift=-1.05cm, fill=sfTeal!95!black, draw=sfAmber!90, line width=1pt,
+        rounded corners=10pt, inner xsep=14pt, inner ysep=5pt,
+        text=white, font=\displayfont\bfseries\fontsize{9}{11}\selectfont]
+    at (current page.north)
+    {คู่มือปฏิบัติการออนไลน์ • RBRU COMPUTATIONAL THINKING \& AI SERIES};
+
+  % Prominent English Title (Dual-Layer Drop Shadow)
+  \node[anchor=north, yshift=-2.18cm, xshift=1.8pt, align=center,
+        text=black!90, font=\displayfont\bfseries\fontsize{25}{29}\selectfont]
+    at (current page.north) {CS2027 ONLINE\\LAB MANUAL};
+  \node[anchor=north, yshift=-2.12cm, align=center,
+        text=white, font=\displayfont\bfseries\fontsize{25}{29}\selectfont]
+    at (current page.north) {CS2027 ONLINE\\LAB MANUAL};
+
+  \draw[sfAmber!95!yellow, line width=2.2pt]
+    ([xshift=-5.2cm, yshift=-4.75cm]current page.north) --
+    ([xshift=5.2cm, yshift=-4.75cm]current page.north);
+
+  % Thai Title (Dual-Layer Drop Shadow)
+  \node[anchor=north, yshift=-5.12cm, xshift=1.2pt, align=center,
+        text=black!90, font=\displayfont\bfseries\fontsize{15.5}{21}\selectfont]
+    at (current page.north) {คู่มือใช้งานระบบสำหรับนักศึกษา\\ขั้นตอนและวิธีการปฏิบัติการออนไลน์};
+  \node[anchor=north, yshift=-5.07cm, align=center,
+        text=white, font=\displayfont\bfseries\fontsize{15.5}{21}\selectfont]
+    at (current page.north) {คู่มือใช้งานระบบสำหรับนักศึกษา\\ขั้นตอนและวิธีการปฏิบัติการออนไลน์};
+
+  % Solo Author Metadata
+  \node[anchor=south, yshift=2.95cm, align=center,
+        text=sfAmber!35!yellow!45!white, font=\displayfont\bfseries\fontsize{10.5}{14}\selectfont]
+    at (current page.south) {เอกสารประกอบการเรียนการสอนเชิงปฏิบัติการตามกรอบชัยพฤกษ์โมเดล};
+  \node[anchor=south, yshift=1.82cm, xshift=1pt, align=center,
+        text=black!90, font=\displayfont\bfseries\fontsize{15.5}{19}\selectfont]
+    at (current page.south) {ผู้ช่วยศาสตราจารย์ ดร.ชีวะ ทัศนา};
+  \node[anchor=south, yshift=1.86cm, align=center,
+        text=white, font=\displayfont\bfseries\fontsize{15.5}{19}\selectfont]
+    at (current page.south) {ผู้ช่วยศาสตราจารย์ ดร.ชีวะ ทัศนา};
+  \node[anchor=south, yshift=0.72cm, align=center,
+        text=white!95, font=\displayfont\fontsize{10}{13.5}\selectfont]
+    at (current page.south)
+    {สาขาวิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี\\มหาวิทยาลัยราชภัฏรำไพพรรณี • พ.ศ. ๒๕๖๙};
+\end{tikzpicture}
+\endgroup
+\clearpage
+
+% ============================================================================
+% FRONT MATTER: PREFACE & TABLE OF CONTENTS
+% ============================================================================
+\chapter*{คำนำ}
+\addcontentsline{toc}{chapter}{คำนำ}
+
+คู่มือใช้งานระบบสำหรับนักศึกษาเล่มนี้จัดทำขึ้นเพื่อเป็นแนวทางปฏิบัติการออนไลน์สำหรับระบบนิเวศการเรียนรู้ชุดวิชาวิทยาการคำนวณและอัลกอริทึม (CS2027) มหาวิทยาลัยราชภัฏรำไพพรรณี โดยออกแบบกระบวนการเรียนรู้ตามกรอบ\textbf{ชัยพฤกษ์โมเดล} ซึ่งเน้นการเชื่อมโยงความรู้ภาคทฤษฎีสู่การฝึกปฏิบัติจริงผ่านห้องปฏิบัติการเสมือนจริงแบบ 2 มิติและ 3 มิติ พร้อมระบบตรวจประเมินอัตโนมัติและการบันทึกผลคะแนนแบบเรียลไทม์ผ่าน GitHub Pages และ Google Sheets
+
+นักศึกษาจะได้ฝึกทักษะครบทั้ง 4 ระบบหลัก ได้แก่ ระบบฝึกแนวคิดเชิงคำนวณ ระบบออกแบบขั้นตอนวิธีและผังงาน เกมออกแบบอัลกอริทึมแบบบล็อก 10 ด่าน และเกมบูรณาการ 3 มิติเชิงผลลัพธ์การเรียนรู้ ผู้จัดทำหวังเป็นอย่างยิ่งว่าคู่มือเล่มนี้จะช่วยให้นักศึกษาสามารถเรียนรู้ ฝึกปฏิบัติ ทดสอบ และส่งงานออนไลน์ได้อย่างคล่องตัวและมีประสิทธิภาพ
+
+\vspace{1.2em}
+\begin{flushright}
+ผู้ช่วยศาสตราจารย์ ดร.ชีวะ ทัศนา\\
+สาขาวิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี\\
+มหาวิทยาลัยราชภัฏรำไพพรรณี
+\end{flushright}
+
+\tableofcontents
+\clearpage
+
+% ============================================================================
+% MAIN MATTER
+% ============================================================================
+\mainmatter
+
+\chapter{ภาพรวมระบบและขั้นตอนการเข้าสู่ระบบออนไลน์}
+
+ระบบปฏิบัติการออนไลน์ชุดวิชา CS2027 ให้บริการผ่านเครือข่าย GitHub Pages Global CDN ซึ่งนักศึกษาสามารถเข้าใช้งานได้จากคอมพิวเตอร์ แท็บเล็ต หรือสมาร์ตโฟนทุกที่ทุกเวลา โดยข้อมูลผลการฝึกปฏิบัติและคะแนนทั้งหมดจะถูกจัดเก็บในเครื่องของผู้เรียนร่วมกับการซิงก์ขึ้นฐานข้อมูลคลาวด์ Google Sheets และสำรองไฟล์ JSON บน Google Drive อัตโนมัติ
+
+\section{ลิงก์เข้าใช้งานระบบหลักและระบบย่อย}
+
+นักศึกษาสามารถเข้าสู่หน้าหลักรวมระบบได้ที่ \url{https://tsanaphysics.github.io/cs2027-portal/} และเลือกเข้าสู่ห้องปฏิบัติการทั้ง 4 ระบบตามตารางที่ \ref{tab:portal-urls}
+
+\begin{table}[h!]
+\centering
+\caption{รายการลิงก์เข้าสู่ระบบปฏิบัติการออนไลน์ชุดวิชา CS2027}
+\label{tab:portal-urls}
+\small
+\begin{tabular}{@{}p{4.4cm}p{8.0cm}@{}}
+\toprule
+\textbf{ระบบปฏิบัติการ} & \textbf{ที่อยู่เว็บไซต์สำหรับนักศึกษา} \\
+\midrule
+หน้าหลักรวมระบบ & \url{https://tsanaphysics.github.io/cs2027-portal/} \\
+ห้องปฏิบัติการที่ 1 แนวคิดเชิงคำนวณ & \url{https://tsanaphysics.github.io/cs2027-portal/CT_Lab_v4_Web/} \\
+ห้องปฏิบัติการที่ 2 ขั้นตอนวิธีและผังงาน & \url{https://tsanaphysics.github.io/cs2027-portal/CT_Lab04_Algorithm_Flowchart_Web/} \\
+เกมอัลกอริทึม 10 ด่าน & \url{https://tsanaphysics.github.io/cs2027-portal/Blockly_Algo_Game_UG/} \\
+เกม 3 มิติบูรณาการ & \url{https://tsanaphysics.github.io/cs2027-portal/Method05_3D_OBE_STEAM_Game/} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{สถาปัตยกรรมการเรียนรู้ตามกรอบชัยพฤกษ์โมเดล}
+
+การฝึกปฏิบัติการออนไลน์แต่ละสัปดาห์ใช้รูปแบบ \textbf{KDA} ร่วมกับ \textbf{PPP+P} เพื่อสร้างความชำนาญเป็นลำดับขั้น ดังแผนภาพที่ \ref{fig:kda-flow}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm,
+  box/.style={rectangle, rounded corners=6pt, draw=sfBlue, fill=sfLight,
+              minimum width=3.4cm, minimum height=1.2cm, align=center,
+              font=\displayfont\small},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, color=sfBlue}
+]
+  \node[box] (know) {\textbf{1. ขั้นรู้หลักการ (Know)}\\ศึกษาแนวคิด IPO\\รหัสลำลองและผังงาน};
+  \node[box, right=of know] (drills) {\textbf{2. ขั้นฝึกซ้อม (Drills)}\\ทดลองรันใน Simulator\\ปรับแก้บล็อกและ Trace};
+  \node[box, right=of drills] (action) {\textbf{3. ขั้นปฏิบัติจริง (Action)}\\กดส่งตรวจ Judge\\ส่งงานเข้า Google Sheets};
+  \draw[arr] (know) -- (drills);
+  \draw[arr] (drills) -- (action);
+\end{tikzpicture}
+\caption{ลำดับขั้นการปฏิบัติการออนไลน์ตามกรอบชัยพฤกษ์โมเดล}
+\label{fig:kda-flow}
+\end{figure}
+
+\section{ขั้นตอนการระบุตัวตนนักศึกษาก่อนส่งงาน}
+
+ทุกครั้งที่เข้าใช้งานระบบ นักศึกษาต้องระบุตัวตนจากทะเบียนรายชื่อในฐานข้อมูลตามขั้นตอน 2 ขั้นดังนี้
+\begin{enumerate}[leftmargin=1.8em]
+  \item เปิดหน้าต่างเลือกข้อมูลนักศึกษา (ปุ่ม \textbf{เลือกนักศึกษา} หรือหน้าต่างส่งงาน)
+  \item \textbf{ขั้นที่ 1 เลือกสาขาหรือหมู่เรียน} จากรายการที่ปรากฏ เช่น \texttt{661/วิทย์} หรือ \texttt{661/ฟิสิกส์}
+  \item \textbf{ขั้นที่ 2 เลือกรายชื่อนักศึกษา} ระบบจะกรองเฉพาะรายชื่อในหมู่เรียนนั้นและเติมรหัสนักศึกษา ชื่อ-นามสกุล พร้อมดึงประวัติคะแนนเดิมขึ้นมาให้อัตโนมัติ
+\end{enumerate}
+
+\begin{tipbox}[ข้อควรระวังเมื่อใช้งานในห้องปฏิบัติการคอมพิวเตอร์]
+หากใช้งานเครื่องคอมพิวเตอร์สาธารณะ ควรตรวจสอบรหัสนักศึกษาและชื่อ-นามสกุลที่มุมบนขวาให้ตรงกับตนเองทุกครั้งก่อนกดปุ่มส่งงาน เพื่อป้องกันการบันทึกคะแนนทับซ้อนกับเพื่อนร่วมชั้น
+\end{tipbox}
+
+\chapter{วิธีปฏิบัติการห้องปฏิบัติการแนวคิดเชิงคำนวณ}
+
+ห้องปฏิบัติการ \textbf{CT-Lab v4} ออกแบบมาเพื่อฝึกทักษะพื้นฐานด้านแนวคิดเชิงคำนวณ 4 องค์ประกอบหลัก ได้แก่ การแยกส่วนปัญหา การหารูปแบบ การคิดเชิงนามธรรม และการออกแบบขั้นตอนวิธี
+
+\section{ขั้นตอนการปฏิบัติงานทั้ง 9 กิจกรรม}
+
+\begin{kdabox}[ขั้นตอนปฏิบัติการ CT-Lab v4]
+\begin{enumerate}[leftmargin=1.6em]
+  \item เปิดเว็บไซต์ \url{https://tsanaphysics.github.io/cs2027-portal/CT_Lab_v4_Web/}
+  \item ไล่ทำกิจกรรมจากแถบเมนูด้านซ้ายทีละโมดูลจนครบ 9 กิจกรรม (สังเกตเครื่องหมายถูกสีเขียวเมื่อผ่านเกณฑ์แต่ละโมดูล)
+  \item ทดลองกิจกรรมที่ 10 ซึ่งเป็นแบบทดสอบเชิงโต้ตอบเพื่อวัดความเข้าใจภาพรวม
+  \item กดปุ่ม \textbf{ส่งงาน / ดูผลตรวจ AI} ที่มุมบนขวา
+  \item เลือกสาขาและชื่อนักศึกษา เลือกขอบเขตการส่งงานเป็น \textbf{ภาพรวมทั้งหมด} แล้วกด \textbf{ส่งงานบันทึกลงฐานข้อมูล}
+\end{enumerate}
+\end{kdabox}
+
+\section{การตรวจสอบประวัติการส่งงาน}
+
+นักศึกษาสามารถสลับไปยังแท็บ \textbf{ประวัติการส่งงาน} ภายในหน้าต่างส่งงาน แล้วกดปุ่ม \textbf{รีเฟรช} เพื่อดูรหัสส่งงาน คะแนนระบบ และผลคะแนนที่ถูกบันทึกใน Google Sheets ได้ทันที
+
+\chapter{วิธีปฏิบัติการออกแบบขั้นตอนวิธีและผังงาน}
+
+ห้องปฏิบัติการ \textbf{CT-Lab 04} มุ่งเน้นการออกแบบขั้นตอนวิธีแบบรับข้อมูล ประมวลผล และแสดงผลลัพธ์ การเขียนรหัสลำลอง ผังงานมาตรฐานสากล ISO 5807 และการทวนสอบด้วยตารางติดตามค่าตัวแปร
+
+\section{ขั้นตอนการปฏิบัติการทั้ง 5 โมดูล}
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item เปิดเว็บไซต์ \url{https://tsanaphysics.github.io/cs2027-portal/CT_Lab04_Algorithm_Flowchart_Web/}
+  \item \textbf{โมดูล 01 การออกแบบขั้นตอนวิธี} ระบุส่วนนำเข้า ประมวลผล และผลลัพธ์ พร้อมทดสอบกรณีขอบเขต
+  \item \textbf{โมดูล 02 รหัสลำลอง} เรียงลำดับคำสั่งรหัสลำลองให้ถูกต้องตามตรรกะการทำงาน
+  \item \textbf{โมดูล 03 ผังงานมาตรฐาน} ตรวจสอบสัญลักษณ์จุดเริ่มต้น จุดสิ้นสุด การประมวลผล และเงื่อนไขการตัดสินใจ
+  \item \textbf{โมดูล 04 ปฏิบัติการตารางติดตามค่า} กรอกค่าตัวแปรทีละรอบการทำงานของลูปให้ครบถ้วนแล้วกดตรวจคำตอบ
+  \item \textbf{โมดูล 05 แบบทดสอบวัดผล} ทำแบบทดสอบให้ครบทุกข้อ จากนั้นกดปุ่ม \textbf{ส่งงาน / ดูผลตรวจ AI} เพื่อบันทึกผลลงฐานข้อมูล
+\end{enumerate}
+
+\chapter{วิธีปฏิบัติการเกมอัลกอริทึม 10 ด่าน}
+
+เกม \textbf{AlgoQuest UG} เป็นห้องปฏิบัติการต่อบล็อก 2.5 มิติ พร้อมระบบตรวจคำตอบอัตโนมัติ ตัวแสดงผังงาน ISO 5807 แบบเรียลไทม์ และหน้าต่างจำลอง 3 มิติ สำหรับฝึกทักษะตั้งแต่โครงสร้างเงื่อนไขจนถึงการค้นหาแบบทวิภาคและการเรียงลำดับข้อมูล
+
+\section{โครงสร้างภารกิจทั้ง 10 ด่านและเกณฑ์ 3 ดาว}
+
+แต่ละด่านมีคะแนนดาวเต็ม 3 ดวงตามเกณฑ์ต่อไปนี้
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{1 ดาว} ผ่านชุดทดสอบอัตโนมัติครบทุกกรณีรวมถึงกรณีขอบเขตและจำนวนติดลบ
+  \item \textbf{2 ดาว} ใช้จำนวนบล็อกไม่เกินเกณฑ์เป้าหมายของด่าน
+  \item \textbf{3 ดาว} จำนวนขั้นตอนการทำงานเหมาะสมตามความซับซ้อนเชิงเวลา
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\caption{สรุปภารกิจทั้ง 10 ด่านและความซับซ้อนเชิงเวลาเป้าหมาย}
+\label{tab:algoquest-levels}
+\small
+\begin{tabular}{@{}clcc@{}}
+\toprule
+\textbf{ด่าน} & \textbf{ชื่อภารกิจ} & \textbf{ความซับซ้อน} & \textbf{ค่า XP} \\
+\midrule
+1 & ลดราคาเข้าสวนสัตว์ & $O(1)$ & 100 \\
+2 & รดน้ำต้นไม้อัตโนมัติ & $O(k)$ & 120 \\
+3 & หาค่าสูงที่สุด & $O(N)$ & 150 \\
+4 & หาค่าต่ำที่สุด & $O(N)$ & 150 \\
+5 & หาคะแนนเฉลี่ย & $O(N)$ & 160 \\
+6 & นับสินค้าที่ราคาไม่เกินงบประมาณ & $O(N)$ & 160 \\
+7 & หาค่าใกล้เคียงที่สุด & $O(N)$ & 200 \\
+8 & หาอันดับประกวดร้องเพลง & $O(N)$ / $O(\log N)$ & 220 \\
+9 & เกมทายเลข 1 ถึง 1000 & $O(\log N)$ & 300 \\
+10 & เรียงลำดับข้อมูลจากน้อยไปมาก & $O(N^2)$ & 400 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{วิธีใช้แท็บผังงานและหน้าต่างจำลอง 3 มิติ}
+
+\begin{kdabox}[ขั้นตอนปฏิบัติการ AlgoQuest UG]
+\begin{enumerate}[leftmargin=1.6em]
+  \item เปิดเว็บไซต์ \url{https://tsanaphysics.github.io/cs2027-portal/Blockly_Algo_Game_UG/}
+  \item กดปุ่ม \textbf{เลือกนักศึกษา} ด้านบนขวา เลือกสาขาและชื่อตนเอง
+  \item ลากบล็อกจากแถบเครื่องมือด้านซ้ายมาต่อในพื้นที่ทำงาน
+  \item กดแท็บ \textbf{Flowchart} ทางขวาเพื่อดูผังงาน ISO 5807 ที่สร้างอัตโนมัติ (สามารถกดดาวน์โหลดเป็นไฟล์ SVG ได้)
+  \item กดปุ่ม \textbf{ทดลองรัน} เพื่อดูการทำงานทีละขั้นตอนบน \textbf{3D Simulator} ด้านล่างผังงาน
+  \item กดปุ่ม \textbf{ทดสอบและส่งตรวจ} เพื่อให้ระบบตรวจกรณีทดสอบทั้งหมด เมื่อผ่านแล้วกด \textbf{ส่งงาน / บันทึกคะแนน} ด้านบนขวาเพื่อส่งขึ้น Google Sheets
+\end{enumerate}
+\end{kdabox}
+
+\chapter{วิธีปฏิบัติการเกม 3 มิติบูรณาการและการแก้ปัญหา}
+
+\section{การปฏิบัติการเกม Method 05}
+
+เกม \textbf{Method 05} เป็นเกม 3 มิติบูรณาการกรอบผลลัพธ์การเรียนรู้กับแนวคิด STEAM ทั้ง 6 ด่าน โดยนักศึกษาเข้าใช้งานได้ที่ \url{https://tsanaphysics.github.io/cs2027-portal/Method05_3D_OBE_STEAM_Game/}
+\begin{enumerate}[leftmargin=1.8em]
+  \item เลือกหมู่เรียนและชื่อนักศึกษาเมื่อเริ่มเข้าสู่ระบบ
+  \item ผ่านภารกิจทั้ง 6 ด่านในโลก 3 มิติให้ครบถ้วน
+  \item กดปุ่มส่งผลคะแนน ระบบจะคำนวณคะแนนร้อยละและบันทึกข้อมูลลงชีต \texttt{Method05Scores} ใน Google Sheets อัตโนมัติ
+\end{enumerate}
+
+\section{แนวทางแก้ไขปัญหาที่พบบ่อย}
+
+\begin{table}[h!]
+\centering
+\caption{ตารางการตรวจสอบและแก้ไขปัญหาเบื้องต้นสำหรับนักศึกษา}
+\label{tab:troubleshoot}
+\small
+\begin{tabular}{@{}p{4.5cm}p{7.9cm}@{}}
+\toprule
+\textbf{อาการที่พบ} & \textbf{วิธีแก้ไข} \\
+\midrule
+ไม่เห็นด่านใหม่หรือเมนูไม่อัปเดต & กดปุ่ม Hard Refresh (\texttt{Ctrl+Shift+R} หรือ \texttt{Cmd+Shift+R}) เพื่อล้างแคชเบราว์เซอร์ \\
+อินเทอร์เน็ตหลุดขณะกดส่งงาน & ระบบจะเก็บงานไว้ในคิวออฟไลน์และส่งขึ้น Google Sheets ให้อัตโนมัติเมื่อเชื่อมต่อใหม่ \\
+ด่านที่ 3 และ 4 ไม่ผ่านกรณีเลขติดลบ & หลีกเลี่ยงการตั้งค่าเริ่มต้นเป็น 0 ให้ตั้งค่าเริ่มต้นของตัวแปรเป็นข้อมูลตัวที่ 1 ในรายการ \\
+ด่านที่ 9 เกมทายเลขไม่ได้ 3 ดาว & ใช้อัลกอริทึม Binary Search แบ่งครึ่งช่วงทุกครั้งเพื่อให้ทายถูกภายในไม่เกิน 12 ครั้ง \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
